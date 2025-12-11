@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="docTitle">තොරතුරු තාක්ෂණ සන්නිවේදන අන්තර්ක්රියාකාරී වැඩපොත</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* New Color Variables for Dark Theme (Amber/Pink) */
+        :root {
+            --bg-dark: #121212;
+            --bg-medium: #1e1e1e;
+            --bg-light: #2c2c2c;
+            --font-primary: #ffc107; /* Amber */
+            --font-secondary: #f48fb1; /* Pink */
+            --accent-success: #388e3c;
+            --accent-info: #00bcd4;
+        }
+
+        /* Water effect background - subtle animation */
+        @keyframes waterWave {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            /* Prioritize Noto Sans Sinhala as requested */
+            font-family: 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif;
+            line-height: 1.6;
+            color: var(--font-primary);
+            background: var(--bg-dark) radial-gradient(circle at 100% 100%, #1e0026, transparent 50%),
+                        var(--bg-dark) radial-gradient(circle at 0% 0%, #0c001f, transparent 50%);
+            background-size: 200% 200%;
+            animation: waterWave 120s linear infinite alternate;
+            padding: 20px;
+        }
+        
+        /* Glow effect for all items on hover - Applied to key interactive elements */
+        button, .question-item, textarea:focus, .emoji-hint:hover, .btn-toggle-lang:hover {
+            transition: all 0.3s ease-in-out;
+            filter: brightness(1.2); 
+            box-shadow: 0 0 10px rgba(255, 193, 7, 0.5); /* Base glow */
+        }
+        
+        button:hover, .question-item:hover {
+            box-shadow: 0 0 15px var(--font-secondary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: var(--bg-medium);
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(255, 193, 7, 0.2);
+            overflow: hidden;
+        }
+
+        .container:hover {
+            box-shadow: 0 0 40px rgba(255, 193, 7, 0.5);
+        }
+        
+        header {
+            background: linear-gradient(135deg, #303030, #000000);
+            color: var(--font-secondary);
+            padding: 30px;
+            text-align: center;
+            position: relative; 
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: var(--font-secondary);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        /* Language Toggle Button */
+        .btn-toggle-lang {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background-color: var(--font-primary);
+            color: var(--bg-dark);
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-shadow: none;
+        }
+        .btn-toggle-lang:hover {
+            background-color: #ffeb3b;
+        }
+
+
+        .controls {
+            background-color: var(--bg-light);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #555;
+        }
+        
+        .progress-bar {
+            flex-grow: 1;
+            height: 20px;
+            background-color: #555;
+            border-radius: 10px;
+            margin-right: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--accent-success);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .stats {
+            font-size: 1rem;
+            color: var(--font-primary);
+            font-weight: bold;
+        }
+        
+        .content-area {
+            display: flex;
+            min-height: 600px;
+            position: relative;
+        }
+        
+        /* Emoji Column Styling */
+        .emoji-column {
+            position: absolute; 
+            top: 20px;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 50;
+        }
+
+        .emoji-column.left {
+            left: 5px;
+        }
+
+        .emoji-column.right {
+            right: 5px;
+        }
+
+        .emoji-hint {
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            text-shadow: 0 0 5px rgba(255, 193, 7, 0.5);
+        }
+
+        .emoji-hint:hover {
+            transform: scale(1.3);
+            text-shadow: 0 0 15px var(--font-secondary);
+        }
+
+        .question-list {
+            width: 300px;
+            background-color: var(--bg-light);
+            border-right: 2px solid #333;
+            overflow-y: auto;
+            padding: 15px 40px 15px 40px; 
+            margin-left: 20px;
+        }
+        
+        .question-section-header {
+            color: var(--font-secondary);
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #444;
+        }
+
+        .question-item {
+            padding: 8px 10px;
+            margin-bottom: 4px;
+            background-color: var(--bg-medium);
+            border-radius: 4px;
+            border-left: 4px solid var(--font-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            color: var(--font-primary);
+        }
+        
+        .question-item:hover {
+            background-color: #383838;
+            transform: translateX(3px);
+            box-shadow: 0 0 10px var(--font-secondary);
+        }
+        
+        .question-item.active {
+            background-color: #4a148c;
+            border-left-color: var(--font-secondary);
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 0 15px var(--font-secondary);
+        }
+        
+        .question-item.answered {
+            background-color: #311b92;
+            border-left-color: var(--accent-info);
+        }
+        
+        .worksheet-area {
+            flex-grow: 1;
+            padding: 25px 40px 25px 25px; 
+            overflow-y: auto;
+        }
+        
+        .question-display {
+            margin-bottom: 30px;
+        }
+        
+        .question-number {
+            color: var(--font-secondary);
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            color: var(--font-primary);
+            background-color: var(--bg-light);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid var(--font-secondary);
+        }
+        
+        .answer-area {
+            margin: 20px 0;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            border: 2px solid #555;
+            border-radius: 8px;
+            resize: vertical;
+            margin-bottom: 15px;
+            background-color: #0d0d0d;
+            color: var(--font-primary);
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--font-secondary);
+            box-shadow: 0 0 0 3px rgba(244, 143, 177, 0.3), 0 0 15px var(--font-secondary);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        
+        .btn-check {
+            background-color: var(--accent-success);
+            color: white;
+        }
+        
+        .btn-check:hover {
+            background-color: #219653;
+        }
+        
+        .btn-next {
+            background-color: #512da8;
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background-color: #4527a0;
+        }
+        
+        .btn-prev {
+            background-color: #555;
+            color: white;
+        }
+        
+        .btn-prev:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-show-all {
+            background-color: var(--font-secondary);
+            color: var(--bg-dark);
+        }
+        
+        .btn-show-all:hover {
+            background-color: #d81b60;
+        }
+        
+        .answer-feedback {
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .correct {
+            background-color: #384e3c;
+            border: 2px solid var(--accent-success);
+            color: white;
+        }
+        
+        .incorrect {
+            background-color: #4e383a;
+            border: 2px solid #c62828;
+            color: white;
+        }
+        
+        .model-answer {
+            background-color: #383e4e;
+            border: 2px solid var(--accent-info);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .model-answer h3 {
+            margin-bottom: 10px;
+            color: var(--font-secondary);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #000000;
+            color: var(--font-primary);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 1000px) {
+            .content-area {
+                flex-direction: column;
+            }
+            
+            .question-list {
+                width: 100%;
+                border-right: none;
+                border-bottom: 2px solid #dee2e6;
+                max-height: 200px;
+                padding: 15px;
+                margin-left: 0;
+            }
+            
+            .worksheet-area {
+                padding: 25px;
+            }
+
+            .emoji-column {
+                display: none;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .progress-bar {
+                margin-right: 0;
+                margin-bottom: 10px;
+                width: 100%;
+            }
+
+            .btn-toggle-lang {
+                position: static;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="mainTitle">තොරතුරු තාක්ෂණ සන්නිවේදන අන්තර්ක්රියාකාරී වැඩපොත</h1>
+            <div class="subtitle" id="subTitle">ප්‍රශ්න 1 සිට 250 දක්වා - නිවැරදි පිළිතුරු පරීක්ෂා කර ඉගෙන ගන්න</div>
+            
+            <button id="langToggle" class="btn-toggle-lang">English / සිංහල</button>
+        </header>
+        
+        <div class="controls">
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            <div class="stats">
+                <span id="qLabel">ප්‍රශ්න</span> <span id="currentQuestion">1</span> / 250
+                <span style="margin-left: 20px;" id="answeredLabelContainer"><span id="answeredLabel">පිළිතුරු දී ඇත</span>: <span id="answeredCount">0</span></span>
+            </div>
+            <button class="btn-show-all" id="showAllAnswers">සියලු පිළිතුරු පෙන්වන්න</button>
+        </div>
+        
+        <div class="content-area">
+            <div class="emoji-column left" id="emojiColumnLeft"></div>
+
+            <div class="question-list" id="questionList">
+                </div>
+            
+            <div class="worksheet-area">
+                <div class="question-display">
+                    <div class="question-number" id="questionNumber">ප්‍රශ්න 1.1</div>
+                    <div class="question-text" id="questionText"></div>
+                    
+                    <div class="answer-area">
+                        <textarea id="studentAnswer" placeholder="ඔබගේ පිළිතුර මෙතැන ලියන්න..."></textarea>
+                        
+                        <div class="button-group">
+                            <button class="btn-prev" id="prevBtn">පෙර ප්‍රශ්නය</button>
+                            <button class="btn-check" id="checkBtn">පිළිතුර පරීක්ෂා කරන්න</button>
+                            <button class="btn-next" id="nextBtn">ඊළඟ ප්‍රශ්නය</button>
+                        </div>
+                    </div>
+                    
+                    <div class="answer-feedback" id="answerFeedback"></div>
+                    
+                    <div class="model-answer" id="modelAnswer">
+                        <h3 id="modelAnswerHeader">නිවැරදි පිළිතුර:</h3>
+                        <div id="modelAnswerText"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="emoji-column right" id="emojiColumnRight"></div>
+        </div>
+        
+        <footer>
+            <p id="footerText">අන්තර්ක්රියාකාරී තොරතුරු තාක්ෂණ සන්නිවේදන වැඩපොත | සකස් කළේ: අධ්‍යාපනික අවශ්‍යතා සඳහා</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- DATA STRUCTURE: ALL 50 SECTIONS X 5 QUESTIONS = 250 QUESTIONS ---
+        
+        // Original 50 Q/A pairs (used as content template for the 250 questions)
+        const originalQuestionsContent = [
+            { si: { text: "විනෝදාස්වාදය සන්දර්භය තුළ 3D තාක්ෂණය නිර්වචනය කරන්න.", answer: "විනෝදාස්වාදය සන්දර්භය තුළ 3D තාක්ෂණය යනු පරිගණක මගින් නිර්මාණය කරන ලද අවකාශයක් තුළ දිස්වන ප්‍රමාණාත්මක දිශාවන් (දිග, පළල, ගැඹුර) සහිත රූප නිර්මාණය කිරීමේ හා සජීවිකරණය කිරීමේ ක්‍රියාවලියයි. මෙය චිත්‍රපට, වීඩියෝ ක්‍රීඩා හා අනෙකුත් විනෝදාස්වාද මාධ්‍ය තුළ යථාර්ථවාදී, ගැඹුරු අත්දැකීමක් සපයයි." }, en: { text: "Define 3D technology in the context of entertainment.", answer: "3D technology in entertainment is the process of creating and animating images with quantitative dimensions (length, width, depth) that appear within a computer-generated space. It provides a realistic, immersive experience in movies, video games, and other entertainment media." } },
+            { si: { text: "3D කණ්නාඩි මගින් ගැඹුර පිළිබඳ මායාව නිර්මාණය කරන මූලික යාන්ත්‍රණය පැහැදිලි කරන්න.", answer: "3D කණ්නාඩි එකිනෙකට වෙනස් කෝණ දෙකකින් ලබාගත් රූප දෙකක් අදාළ ඇසටම ලබා දෙමින් ක්‍රියා කරයි. සක්‍රීය කණ්නාඩි ඉතා වේගයෙන් විවෘත හා වසා දමන අතර, නිෂ්ක්‍රීය කණ්නාඩි විවිධාකාර ධ්‍රැවීකරණය කරන ලද ආලෝකය භාවිතා කරයි. මෙම රූප දෙක මොළය විසින් එක් කර ගැනීමෙන් ද්‍රව්‍යයේ ගැඹුර පිළිබඳ ඇස්තමේන්තුවක් සාදනු ලබයි." }, en: { text: "Explain the fundamental mechanism by which 3D glasses create the illusion of depth.", answer: "3D glasses work by presenting two slightly different images, taken from two different angles, to each eye. Active glasses rapidly shutter open and close, while passive glasses use different polarization of light. The brain merges these two images, which creates the estimate of depth due to stereopsis." } },
+            { si: { text: "සාම්ප්‍රදායික සිනමාවෙන් පිටත 3D තාක්ෂණයේ සුවිශේෂී යෙදුම් දෙකක් ලැයිස්තුගත කරන්න.", answer: "1. වෛද්‍ය විද්‍යාව (ශරීර ඇතුළු අවයව පිළිබඳ අධ්‍යයනය සඳහා 3D ප්‍රතිරූපණය)\n2. වාස්තු විද්‍යාව හා ඉංජිනේරු විද්‍යාව (කඩදාසි මත නිර්මාණ සජීවීව දර්ශනය කිරීම සඳහා)" }, en: { text: "List two specific applications of 3D technology outside of traditional cinema.", answer: "1. Medicine (3D rendering for studying internal organs or surgical planning).\n2. Architecture and Engineering (visualizing designs in 3D before construction)." } },
+            { si: { text: "3D තාක්ෂණය නවීන සූදු කොන්සෝල (gaming consoles) සංවර්ධනයට බලපෑවේ කෙසේද?", answer: "3D තාක්ෂණය සූදු කොන්සෝල සංවර්ධනයට බලපා ඇත්තේ වැඩි දියුණු කළ ග්‍රැෆික් ප්‍රතිදානයක් සඳහා අවශ්‍ය ය. ක්‍රීඩා කාර්ය සාධනය වැඩි දියුණු කිරීමට හැකියාව ලබා දීම සඳහා වඩාත් ප්‍රබල ග්‍රැෆික් සැකසුම් ඒකක (GPU) සංවර්ධනය කිරීමට පෙළඹවීය." }, en: { text: "How has 3D technology influenced the development of modern gaming consoles?", answer: "3D technology has driven the need for enhanced graphical output, prompting the development of more powerful Graphics Processing Units (GPUs) to handle the complex rendering and processing required for high-fidelity 3D game performance." } },
+            { si: { text: "3D නැරඹීම හා සම්බන්ධ එක් ප්‍රධාන අවාසියක් හෝ අභියෝගයක් සඳහන් කරන්න.", answer: "3D නැරඹීම හා සම්බන්ධ ප්‍රධාන අවාසියක් නම් දිගු කාලයක් නැරඹීමෙන් ඇස් වෙහෙසීම, හිසරදය හෝ චලන අසනීපයයි." }, en: { text: "Mention one major disadvantage or challenge associated with 3D viewing.", answer: "One major challenge associated with 3D viewing is visual fatigue, eye strain, headaches, or motion sickness caused by prolonged viewing." } },
+            // Q 1.6 - 1.10 (3D continued)
+            { si: { text: "3D නැරඹීමේදී භාවිතා කරන ස්ටීරියෝප්සිස් (stereopsis) මූලධර්මය විස්තර කරන්න.", answer: "ස්ටීරියෝප්සිස් යනු දෘශ්‍ය පද්ධතියේ ක්‍රියාකාරිත්වයකි. එක් ඇසකින් ලබාගන්නා රූපය අනෙක් ඇසෙන් ලබාගන්නා රූපයට වඩා ඉතා සියුම් වශයෙන් වෙනස් වේ. මෙම වෙනස (ද්විනේත්‍ර විස්ථාපනය) මොළය විසින් භාවිතා කර ගැඹුර පිළිබඳ ඇස්තමේන්තුවක් සාදයි." }, en: { text: "Describe the principle of stereopsis used in 3D viewing.", answer: "Stereopsis is the visual process where the slight difference in the images received by the left and right eyes (binocular disparity) is used by the brain to construct a sense of depth, creating the 3D effect." } },
+            { si: { text: "සක්‍රීය ෂටර කණ්නාඩි (active shutter glasses) සහ නිෂ්ක්‍රීය ධ්‍රැවීකරණය කළ කණ්නාඩි (passive polarized glasses) සංසන්දනය කරන්න.", answer: "සක්‍රීය ෂටර කණ්නාඩි බැටරියක් අවශ්‍ය වේ. ඉතා වේගයෙන් විවෘත හා වසා දැමීමෙන් ඇස් දෙකට වෙනස් රූප ලබා දේ. ප්‍රතිබිම්භයේ සම්පූර්ණ විභේදනය ලබා ගත හැකි නමුත් මිල අධික වේ. නිෂ්ක්‍රීය ධ්‍රැවීකරණය කළ කණ්නාඩි බැටරියක් අවශ්‍ය නැත. විවිධ ධ්‍රැවීකරණය කරන ලද කණ්නාඩි ආලෝකයේ විවිධ තල අසමතුලිත කරයි. මිල අඩු නමුත් ප්‍රතිබිම්භයේ විභේදනය අඩකින් පහත වැටේ." }, en: { text: "Compare active shutter glasses and passive polarized glasses.", answer: "Active shutter glasses require a battery, rapidly block each eye alternately, provide full image resolution, but are more expensive. Passive polarized glasses do not require a battery, use light polarization to separate images, are cheaper, but halve the image's effective resolution." } },
+            { si: { text: "3D දෘශ්‍යකරණයෙන් (visualization) ප්‍රතිලාභ ලබන, සිනමාව හැර වෙනත් නිශ්චිත කර්මාන්තයක් නම් කරන්න.", answer: "සිනමාවෙන් පිටත 3D දෘශ්‍යකරණයෙන් ප්‍රතිලාභ ලබන කර්මාන්තයක් නම් වෛද්‍ය විද්‍යාවයි. ශරීරාංග හෝ පිළිකා සෛල ගැඹුරින් අධ්‍යයනය කිරීමට හැකියාව ලබා දේ." }, en: { text: "Name another specific industry, besides cinema, that benefits from 3D visualization.", answer: "The medical industry benefits from 3D visualization for surgical training, precise mapping of tumors, and detailed anatomical study." } },
+            { si: { text: "3D අන්තර්ගතය සඳහා අවශ්‍ය සැකසුම් බලය 2D අන්තර්ගතයට වඩා වෙනස් වන්නේ කෙසේද?", answer: "3D අන්තර්ගතය සඳහා අවශ්‍ය සැකසුම් බලය 2D අන්තර්ගතයට වඩා විශාල වේ. එයට හේතුව 3D අවකාශයේ ඇති වස්තූන්ගේ සම්පූර්ණ ජ්‍යාමිතික දත්ත, ආලෝකය හා සෙවනැලි ගණනය කිරීම් සහ අනෙකුත් අධික ගණිතමය සැකසුම් අවශ්‍ය වීමයි." }, en: { text: "How does the processing power required for 3D content differ from 2D content?", answer: "3D content requires significantly more processing power than 2D content because it involves complex calculations for the full geometric data of objects, lighting, shadows, and ray tracing in a three-dimensional space." } },
+            { si: { text: "3D අන්තර්ගතය පරිභෝජනය කිරීමේදී නරඹන්නන් චලන අසනීප (nausea) අත්විඳීමට පොදු හේතු මොනවාද?", answer: "3D අන්තර්ගතය නරඹන විට නරඹන්නන් චලන අසනීප අත්විඳින පොදු හේතු නම්, ඇස් විසින් දකින ගැඹුරු චලනය හා අභ්‍යන්තර කර්ණයෙන් (තුල්‍ය අවයවයෙන්) දැනෙන ශරීරයේ සැබෑ චලනය අතර නොගැලපීමයි." }, en: { text: "What are the common reasons viewers experience motion sickness (nausea) when consuming 3D content?", answer: "The common reason viewers experience motion sickness is a mismatch between the visual perception of deep movement (seen by the eyes) and the lack of corresponding physical movement (felt by the inner ear/vestibular system)." } },
+            
+            // Q 2.1 to 2.10 (Holography) -> Q[10] to Q[19]
+            { si: { text: "සාමාන්‍ය 3D රූපයක් සහ හොලෝග්‍රැෆික් රූපයක් අතර මූලික වෙනස කුමක්ද?", answer: "සාමාන්‍ය 3D රූපයක් හා හොලෝග්‍රැෆික් රූපයක් අතර මූලික වෙනස නම්, සාමාන්‍ය 3D රූපය අවකාශයේ තලයක් මත පමණක් ප්‍රක්ෂේපණය කෙරෙන අතර, නරඹන්නාගේ කෝණය වෙනස් වුවද රූපය එලෙසම පවතී. හොලෝග්‍රැෆික් රූපයක් නම් පරිගණකයක් මගින් නිර්මාණය කළ ත්‍රිමාන අවකාශයක් තුළ නිදහසේ චලනය වන අතර, නරඹන්නාගේ කෝණය වෙනස් වත්ම රූපයේ දර්ශනය ද වෙනස් වේ." }, en: { text: "What is the fundamental difference between a standard 3D image and a holographic image?", answer: "A standard 3D image is projected onto a two-dimensional plane, and the image remains the same regardless of the viewer's angle. A holographic image is a true 3D projection that changes its perspective as the viewer moves, mimicking a real object." } },
+            { si: { text: "හොලෝග්‍රෑම් නිර්මාණය කිරීමේදී ලේසර් තාක්ෂණයේ කාර්යභාරය පැහැදිලි කරන්න.", answer: "හොලෝග්‍රෑම් නිර්මාණයේදී ලේසර් තාක්ෂණයේ කාර්යභාරය වන්නේ අධි-සංගතතාවයකින් යුත් (coherent) ආලෝක ප්‍රභවයක් සැපයීමයි. මෙමගින් අධික ආලෝක තීව්‍රතාවයක් හා අවම වර්ණාවලීය විසිරීමක් සහිත, හරියටම නියමිත ආකාරයට අන්තර්ක්‍රියා කරන ආලෝක කිරණ ලබා ගත හැකි වේ." }, en: { text: "Explain the role of laser technology in creating holograms.", answer: "Laser technology is crucial because it provides a highly coherent light source, meaning the light waves are in phase. This coherence is necessary to create and record the precise interference patterns that store the 3D information of the hologram." } },
+            { si: { text: "විනෝදාස්වාදයෙන් තොර ආරක්ෂක යෙදුමක් සඳහා හොලෝග්‍රැෆි විස්තර කරන්න.", answer: "විනෝදාස්වාදයෙන් තොර ආරක්ෂක යෙදුමක් සඳහා හොලෝග්‍රැෆි පිළිබඳව විස්තර කරන්නේ, බොහෝ රටවල මුදල් නෝට්ටු, බැංකු කාඩ්පත් හා වැදගත් ලියකියවිලිවල අනතුරුදායකව ව්‍යාජ කිරීම වැළැක්වීම සඳහා භාවිතා කරන හොලෝග්‍රැෆික් සලකුණු (holographic seals/stickers) ලෙසයි." }, en: { text: "Describe a non-entertainment security application for holography.", answer: "Holographic seals or stickers are widely used on currency, bank cards, and important documents to prevent counterfeiting. Their complex 3D structure is extremely difficult to replicate using standard printing techniques." } },
+            { si: { text: "මානව-පරිගණක අන්තර්ක්‍රියා (HCI) අනාගතයට හොලෝග්‍රැෆික් තාක්ෂණය බලපාන්නේ කෙසේද?", answer: "මානව-පරිගණක අන්තර්ක්‍රියාවේ (HCI) අනාගතයට හොලෝග්‍රැෆික් තාක්ෂණය බලපාන්නේ වාතාවරණ අතුරුමුහුණත් (ambient interfaces) හා භෞතික උපාංගවලට අවශ්‍යතාවය අඩු කරමින්, අතින් ස්පර්ශ නොකර ක්‍රියා කළ හැකි යථාර්ථවාදී 3D මෙනු සහ දෘශ්‍යකරණ ලබා දීමෙනි." }, en: { text: "How will holographic technology impact the future of Human-Computer Interaction (HCI)?", answer: "Holographic technology will influence HCI by reducing the need for physical devices and monitors, enabling gesture-controlled, realistic 3D menus and visualizations to be directly integrated into the environment (ambient interfaces)." } },
+            { si: { text: "පොදු ප්‍රසංගයකදී හොලෝග්‍රැෆික් රූප භාවිතයට එක් ප්‍රසිද්ධ උදාහරණයක් දෙන්න.", answer: "පොදු ප්‍රසංගයකදී හොලෝග්‍රැෆික් රූප භාවිතයට ප්‍රසිද්ධ උදාහරණයක් නම්, 2014 වසරේ Billboard Music Awards හිදී Michael Jackson ගේ හොලෝග්‍රැෆික් ප්‍රසංගයයි." }, en: { text: "Give one famous example of the use of holographic images in a public concert.", answer: "A famous example is the holographic performance of Michael Jackson at the 2014 Billboard Music Awards, although this often uses a projection technique called Pepper's Ghost." } },
+            { si: { text: "'ආලෝක ක්ෂේත්‍රය' (light field) යන පදය නිර්වචනය කරන්න.", answer: "'ආලෝක ක්ෂේත්‍රය' යනු වස්තුවකින් පරාවර්තනය වන හෝ විමෝචනය වන ආලෝකයේ ශක්තිය හා දිශාව පිළිබඳ සම්පූර්ණ තොරතුරු සමූහයයි. හොලෝග්‍රැෆික් පටිගත කිරීමේදී, මෙම ආලෝක ක්ෂේත්‍රයේ අන්තර්ගතය (විස්තාරය හා පිය නියතය) පටිගත කරනු ලබයි." }, en: { text: "Define the term 'light field'.", answer: "The 'light field' is the complete collection of information regarding the energy and direction of light rays reflecting from or emitted by an object. This data is recorded during holographic recording to recreate the object's full 3D appearance." } },
+            { si: { text: "සම්ප්‍රේෂණ හොලෝග්‍රෑම් සෑදීමේදී භාවිතා කරන ආලෝක ප්‍රභවය සඳහා සංගතතාව (coherence) වැදගත් වන්නේ ඇයි?", answer: "සම්ප්‍රේෂණ හොලෝග්‍රෑම් සෑදීමේදී භාවිතා කරන ආලෝක ප්‍රභවය සඳහා සංගතතාව වැදගත් වන්නේ, විශේෂිත අන්තර් ක්ෂේත්‍ර රටා (interference patterns) නිර්මාණය කිරීමට හැකියාව ලබා දීම සඳහාය. අසංගත ආලෝකයකින් එවැනි පැහැදිලි හා නිශ්චිත රටා නිර්මාණය කළ නොහැක." }, en: { text: "Why is coherence important for the light source used in making transmission holograms?", answer: "Coherence (waves being in phase) is vital because it allows the light source to create stable and distinct interference patterns when combined with the object beam. Incoherent light cannot form these clear, measurable patterns." } },
+            { si: { text: "අනාගත තොරතුරු තාක්ෂණ සන්නිවේදන පද්ධතිවල විභව හොලෝග්‍රැෆික් දත්ත ගබඩා කිරීමේ ප්‍රධාන භාවිතය විස්තර කරන්න.", answer: "අනාගත තොරතුරු තාක්ෂණ සන්නිවේදන පද්ධතිවල හොලෝග්‍රැෆික් දත්ත ගබඩා කිරීමේ ප්‍රධාන භාවිතය වන්නේ විශාල දත්ත ඝනත්වයක් සහිතව දත්ත ගබඩා කිරීමයි. හොලෝග්‍රැෆික් මතක අවකාශයේ දත්ත ත්‍රිමානිකව ගබඩා කරන නිසා, සම්ප්‍රදායික ද්විමාන ගබඩා ක්‍රමවලට වඩා ඉතා විශාල ප්‍රමාණයේ දත්ත (ටෙරාබයිට් වලින්) කුඩා ප්‍රමාණයේ මාධ්‍යයක ගබඩා කළ හැකිය." }, en: { text: "Describe a key use of potential holographic data storage in future ICT systems.", answer: "The main use of holographic data storage in future ICT systems is to achieve massive data density. Since holographic memory stores data three-dimensionally within a volume, it can store significantly larger amounts of data (in the terabyte range) on a small medium compared to traditional 2D storage." } },
+            { si: { text: "Pepper's Ghost මායාව නවීන ප්‍රසංග 'හොලෝග්‍රෑම්' වලට සම්බන්ධ වන්නේ කෙසේද?", answer: "Pepper's Ghost මායාව යනු විශේෂිත කෝණයකින් තබන ලද ඉතා පැහැදිලි වීදුරු පුවරුවක් (හෝ ප්ලාස්ටික් පටලයක්) මතට ප්‍රක්ෂේපණය කරන ලද රූපයක් ප්‍රේක්ෂකයාට දෘශ්‍යමාන වන ආකාරයට පෙනෙන තාක්ෂණයකි. මෙම සරල අනාවරණ ප්‍රතිබිම්භ තාක්ෂණය බොහෝ විට නවීන ප්‍රසංගවලදී භාවිතා කරනු ලබන අතර, එය 'හොලෝග්‍රෑම්' ලෙස වැරදි ලෙස හැඳින්වේ." }, en: { text: "How is the Pepper's Ghost illusion related to modern concert 'holograms'?", answer: "The Pepper's Ghost illusion uses a transparent screen (often a sheet of glass or plastic film) angled to reflect a projected image, making it appear as a free-floating ghost or figure. This simpler projection technique is frequently used in modern concerts and is often incorrectly referred to as a 'hologram'." } },
+            { si: { text: "සම්මත ඡායාරූපකරණයට නොමැති, හොලෝග්‍රෑම් සතු සුවිශේෂී දෘශ්‍ය ගුණාංගය කුමක්ද?", answer: "සම්මත ඡායාරූපකරණයට නොමැති, හොලෝග්‍රෑම් සතු සුවිශේෂී දෘශ්‍ය ගුණාංගය නම් ද්විමාන තලයකින් ඔබ්බට පිහිටා ඇති පරිදි පෙනෙන පරාලර්ථයයි (parallax). එනම්, නරඹන්නාගේ දෘශ්ටි කෝණය වෙනස් කරන විට, වස්තුව අනෙකුත් වස්තූන්ට සාපේක්ෂව වෙනස් ලෙස දර්ශනය වේ, සැබෑ වස්තුවක් මෙන්." }, en: { text: "What unique visual property do holograms possess that is absent in standard photography?", answer: "Holograms possess parallax, the phenomenon where the relative positions of objects change as the viewer's perspective changes. This makes the holographic image appear truly three-dimensional and is absent in standard 2D photographs." } },
+            
+            // Q 3.1 to 3.10 (Animation) -> Q[20] to Q[29]
+            { si: { text: "පරිගණක ජනනය කළ රූප (CGI) 3D සජීවිකරණ චිත්‍රපට නිෂ්පාදන ක්‍රියාවලිය මූලික වශයෙන් වෙනස් කළේ කෙසේද?", answer: "පරිගණක ජනනය කළ රූප (CGI) හා 3D සජීවිකරණය ක්‍රියාවලිය මුලික වශයෙන් වෙනස් කළේ, අතින් රූප ඇඳීමේ විශාල කණ්ඩායම් වෙනුවට ඩිජිටල් කලාකරුවන්ගේ කණ්ඩායම්, සජීවිකරණ මෘදුකාංග හා විශාල පරිගණක සම්පත් භාවිතයට හඳුන්වා දීමෙනි. මෙය නිෂ්පාදන කාලය සහ පිරිවැය අඩු කරන අතරම, යථාර්ථවාදීත්වය හා නිර්මාණාත්මක නිදහස වැඩි කළේය." }, en: { text: "How did Computer Generated Imagery (CGI) fundamentally change the 3D animated film production process?", answer: "CGI fundamentally replaced large teams of hand-drawn artists with teams of digital artists using specialized animation software and massive computing resources. This reduced production time and cost while greatly increasing realism and creative freedom." } },
+            { si: { text: "නවීන සජීවිකරණයේදී විශේෂිත මෘදුකාංග (ආකෘති නිර්මාණය සහ සවිකිරීමේ මෙවලම් වැනි) කාර්යභාරය විස්තර කරන්න.", answer: "නවීන සජීවිකරණයේදී විශේෂිත මෘදුකාංගවල කාර්යභාරය වන්නේ අක්ෂර හෝ වස්තූන්ගේ ගති ගුණාංග නියාමනය කිරීමයි. උදාහරණයක් ලෙස, සවිකිරීමේ මෙවලම් (Rigging Tools) අක්ෂරයකට අස්ථි සහ සන්ධි එකතු කිරීමටත්, ආකෘති නිර්මාණ මෙවලම් (Modeling Tools) ඒවායේ මූලික 3D හැඩතල නිර්මාණය කිරීමටත් යොදා ගනී." }, en: { text: "Describe the role of specialized software (like modeling and rigging tools) in modern animation.", answer: "Specialized software creates the fundamental properties of characters and objects. Modeling tools design the basic 3D shape (mesh), while Rigging tools add a skeletal system and joints to the model, allowing animators to control its movement realistically." } },
+            { si: { text: "සාම්ප්‍රදායික අතින් අඳින ලද සජීවිකරණයට වඩා ඩිජිටල් 2D සජීවිකරණයේ ඇති වැදගත් වාසියක් කුමක්ද?", answer: "සාම්ප්‍රදායික අතින් අඳින ලද සජීවිකරණයට වඩා ඩිජිටල් 2D සජීවිකරණයේ ඇති වැදගත් වාසියක් නම් ප්‍රතිචක්‍රීකරණය කළ හැකි කොටස් (reusable assets) භාවිතයයි. පසුතල, අක්ෂර හෝ විශේෂ රූප කොටස් සුරැකිය හැකි අතර, වෙනත් දර්ශනවල හෝ කථාංගවල පහසුවෙන් භාවිතා කළ හැකිය. මෙය කාලය හා ශ්‍රමය ඉතිරි කරයි." }, en: { text: "What is a major advantage of digital 2D animation over traditional hand-drawn animation?", answer: "A major advantage of digital 2D animation is the use of reusable assets. Backgrounds, characters, or specific visual effects can be saved and easily repurposed across different scenes or episodes, saving significant time and labor." } },
+            { si: { text: "සජීවිකරණ චිත්‍රපටයක අවසාන අදියරේදී විදැස්වීම (rendering) සඳහා තොරතුරු තාක්ෂණ සන්නිවේදන භාවිතා කරන්නේ කෙසේදැයි පැහැදිලි කරන්න.", answer: "සජීවිකරණ චිත්‍රපටයක අවසාන අදියරේදී විදැස්වීම (rendering) සඳහා තොරතුරු තාක්ෂණ සන්නිවේදන භාවිතා කරන්නේ, අවශ්‍ය ගණනය කිරීම් සම්පත් බෙදා ගැනීම සඳහා ය. සාමාන්‍යයෙන් විශාල පරිගණක ජාල (render farms) භාවිතා කරමින්, සජීවිකරණයේ එක් එක් රාමුව (frame) වෙන වෙනම ගණනය කර සම්පාදනය කරනු ලබයි." }, en: { text: "Explain how ICT is used for rendering in the final stage of an animated film.", answer: "ICT is used for rendering by distributing the massive computational workload across a network of computers, known as a render farm. This process allows many frames of the animation to be calculated and finalized simultaneously, drastically speeding up production time." } },
+            { si: { text: "තොරතුරු තාක්ෂණ සන්නිවේදන කුසලතා මත දැඩි ලෙස රඳා පවතින සජීවිකරණ චිත්‍රාගාරයක වෘත්තීය භූමිකාවන් දෙකක් දෙන්න.", answer: "1. තාක්‍ෂණික අධ්‍යක්ෂ (Technical Director / TD): මෘදුකාංග, ස්ක්‍රිප්ටින් හා පද්ධති කළමනාකරණය කරයි.\n2. රෙන්ඩර් ගුරු (Render Wrangler / Farm Manager): විදැස්වීමේ පරිගණක ජාලයේ ක්‍රියාකාරිත්වය නිරීක්ෂණය කර අනුකුල කරයි." }, en: { text: "Give two professional roles in an animation studio that rely heavily on ICT skills.", answer: "1. Technical Director (TD): Responsible for software integration, scripting, and system management.\n2. Render Wrangler / Farm Manager: Monitors and optimizes the performance of the rendering computer network." } },
+            { si: { text: "'යතුරු රාමුගත කිරීම්' (keyframing) සහ ඩිජිටල් සජීවිකරණ මෘදුකාංගවල එහි වැදගත්කම නිර්වචනය කරන්න.", answer: "'යතුරු රාමුගත කිරීම' (Keyframing) යනු සජීවිකරණයක් තුළ අක්ෂරයක හෝ වස්තුවක වැදගත් මොහොතක (රාමුවක) පිහිටීම, භ්‍රමණය හෝ ප්‍රමාණය නිර්වචනය කිරීමේ ක්‍රියාවලියයි. මෘදුකාංගය මෙම යතුරු රාමු අතර ඇති සියලුම රාමු ස්වයංක්‍රීයව ගණනය කරනු ලබයි (tweening). මෙය අක්ෂර චලනයන් සුමට හා නිරවද්‍ය කිරීමට ඉවහල් වේ." }, en: { text: "Define 'keyframing' and its importance in digital animation software.", answer: "'Keyframing' is the process of defining a character's position, rotation, or scale at a critical point (frame) in an animation sequence. The software automatically generates all the intermediate frames (tweening), ensuring smooth and precise character movements." } },
+            { si: { text: "පරිගණක සජීවිකරණයේදී 3D මාදිලියක් 'වයනය' (texturing) කිරීමේ ක්‍රියාවලිය කුමක්ද?", answer: "පරිගණක සජීවිකරණයේදී 3D මාදිලියක් 'වයනය' (Texturing) කිරීමේ ක්‍රියාවලිය යනු, මූලික 3D හැඩතලයක (wireframe mesh) මතුපිටට රූප (textures) ආලේප කිරීමයි. මෙමගින් වස්තුවේ පැහැය, රළුබව, විලාසිතාව හා වෙනත් යථාර්ථවාදී ගුණාංග නිර්මාණය කරනු ලබයි." }, en: { text: "What is the process of 'texturing' a 3D model in computer animation?", answer: "'Texturing' is the process of applying images (textures) to the surface of a basic 3D shape (wireframe mesh). This creates the object's color, roughness, pattern, and other realistic surface properties." } },
+            { si: { text: "ඩිජිටල් සජීවිකරණය මගින් විශාල කලාකරුවන් කණ්ඩායමක් අතර පහසු සහයෝගීතාවයකට ඉඩ දෙන්නේ කෙසේද?", answer: "ඩිජිටල් සජීවිකරණය මගින් විශාල කලාකරුවන් කණ්ඩායමක් අතර පහසු සහයෝගීතාවයකට ඉඩ දෙන්නේ, කලාකරුවන් සැමදෙනාටම ප්‍රවේශ විය හැකි මධ්‍යස්ථ සේවාදායකයක (centralized server) හෝ ක්ලවුඩ් සේවාවක (cloud service) පදනම් වූ වැඩ ප්‍රවාහයක් (pipeline) භාවිතා කිරීමෙනි. එක් අයෙකු විසින් සකසන ලද කොටස් තවත් අයෙකුට වැඩිදුර කටයුතු සඳහා ක්ෂණිකව ලබා ගත හැකිය." }, en: { text: "How does digital animation allow for easy collaboration among a large team of artists?", answer: "Digital animation facilitates collaboration by using a centralized server or cloud-based pipeline where all artists can access the same project files and assets. Sections completed by one artist (e.g., modeling) can be instantly used by another (e.g., texturing), streamlining the workflow." } },
+            { si: { text: "ප්‍රධාන ඩිජිටල් සජීවිකරණ වර්ග දෙක (2D සහ 3D) නම් කර ඒ එක් එක් වර්ගයට උදාහරණයක් දෙන්න.", answer: "1. 2D සජීවිකරණය: උදාහරණය: 'The Simpsons'. මෙහිදී රූප 2D තලයක සකසනු ලබයි.\n2. 3D සජීවිකරණය: උදාහරණය: 'Toy Story'. මෙහිදී රූප ත්‍රිමාන අවකාශයක නිර්මාණය කරනු ලබයි." }, en: { text: "Name the two main types of digital animation (2D and 3D) and give an example of each.", answer: "1. 2D Animation: Example: 'The Simpsons' or 'South Park'. Images are created and manipulated on a two-dimensional plane.\n2. 3D Animation: Example: 'Toy Story' or 'Frozen'. Images are created and rendered in a three-dimensional space." } },
+            { si: { text: "යථාර්ථවාදී සජීවිකරණ අක්ෂර නිර්මාණය කිරීමට චලන ග්‍රහණ (mo-cap) තාක්ෂණය භාවිතා කරන්නේ කෙසේදැයි පැහැදිලි කරන්න.", answer: "යථාර්ථවාදී සජීවිකරණ අක්ෂර නිර්මාණය කිරීමට චලන ග්‍රහණ (Motion Capture / Mo-cap) තාක්ෂණය භාවිතා කරන්නේ, මානව නිරූපකයෙකුගේ ශරීරයේ ඇති විශේෂ සන්නායක මගින් ඔහුගේ චලනයන් පටිගත කරගෙන, එම දත්ත ඩිජිටල් අක්ෂරයක අස්ථි පද්ධතියට (rig) යොදා ගනිමිනි. මෙමගින් අක්ෂරයට ස්වභාවික හා යථාර්ථවාදී මානව චලනයන් ලබා දිය හැකිය." }, en: { text: "Explain how motion capture (mo-cap) technology is used to create realistic animated characters.", answer: "Motion Capture (Mo-cap) records the movements of a human performer using sensors placed on their body. This data is then directly mapped onto the skeleton (rig) of a digital character, allowing the character to exhibit natural and realistic human movements." } },
+            
+            // Q 4.1 to 4.10 (Audio) -> Q[30] to Q[39]
+            { si: { text: "ඩිජිටල් ශ්‍රව්‍ය වැඩපොළවල් (DAWs) සහ සංගීත නිෂ්පාදනයේදී ඒවායේ කාර්යභාරය නිර්වචනය කරන්න.", answer: "ඩිජිටල් ශ්‍රව්‍ය වැඩපොළවල් (DAWs) යනු පරිගණක මෘදුකාංගයකි. මෙමගින් ශ්‍රව්‍ය පටිගත කිරීම, සංස්කරණය කිරීම, මිශ්‍රණය කිරීම හා නිෂ්පාදනය කිරීම සිදු කෙරේ. මෙහිදී බහු පීඩිකා (tracks) භාවිතා කරමින් විවිධ ශබ්ද එකට සකසා ගත හැකිය." }, en: { text: "Define Digital Audio Workstations (DAWs) and their role in music production.", answer: "Digital Audio Workstations (DAWs) are computer software applications used for recording, editing, mixing, and producing audio. They allow a producer to work with multiple tracks simultaneously, integrating various sounds and effects." } },
+            { si: { text: "පොදු ඩිජිටල් ශ්‍රව්‍ය ගොනු ආකෘති දෙකක් ලැයිස්තුගත කර ඒවායේ ගුණාත්මකභාවය හෝ ප්‍රමාණය අතර වෙනස කෙටියෙන් විස්තර කරන්න.", answer: "1. WAV: නොසැපිරෙන (lossless) ආකෘතියකි. ශ්‍රව්‍ය තත්ත්වය ඉතා උසස් වුවද, ගොනු ප්‍රමාණය ඉතා විශාල වේ.\n2. MP3: සැපිරෙන (lossy) ආකෘතියකි. ශ්‍රව්‍ය තත්ත්වය තරමක් අඩු වුවද, ගොනු ප්‍රමාණය ඉතා කුඩා වේ. එබැවින් බාගත කිරීමට හා ප්‍රවාහනය කිරීමට ඉතා පහසුය." }, en: { text: "List two common digital audio file formats and briefly describe the difference in their quality or size.", answer: "1. WAV: A lossless format with very high audio quality but resulting in very large file sizes.\n2. MP3: A lossy compressed format with slightly lower quality but significantly smaller file sizes, making it ideal for streaming and downloading." } },
+            { si: { text: "ප්‍රවාහ සේවා (streaming services) හරහා තොරතුරු තාක්ෂණ සන්නිවේදන, සංගීත කලාකරුවන් සඳහා බෙදා හැරීමේ ආකෘතිය වෙනස් කර ඇත්තේ කෙසේද?", answer: "ප්‍රවාහ සේවා හරහා තොරතුරු තාක්ෂණ සන්නිවේදන, සංගීත කලාකරුවන් සඳහා බෙදාහැරීමේ ආකෘතිය වෙනස් කර ඇත්තේ, CD වැනි භෞතික මාධ්‍ය අවශ්‍යතාවය ඉවත් කරමිනි. කලාකරුවන්ට තම ගීත අන්තර්ජාලය හරහා කෙලින්ම ගෝලීය ප්‍රේක්ෂකයන් වෙත ළඟා විය හැකි වී ඇත. කෙසේවෙතත්, මෙමගින් ආදායම් ආකෘතිය ද දීර්ඝකාලීන ගිවිසුම් වෙනුවට ගාස්තු ගෙවීම් (royalty-based) ආකෘතියකට හුරු කර ඇත." }, en: { text: "How has ICT, via streaming services, changed the distribution model for music artists?", answer: "Streaming services have eliminated the need for physical media like CDs, allowing artists to distribute their music directly to a global audience via the internet. However, this has shifted the revenue model from long-term contracts to a royalty-based, per-stream payment structure." } },
+            { si: { text: "'ඩිජිටල් ප්‍රතිනිර්මාණය' (digital remastering) සංකල්පය සහ එය තොරතුරු තාක්ෂණ සන්නිවේදන භාවිතයෙන් සිදු කරන්නේ ඇයිද යන්න පැහැදිලි කරන්න.", answer: "'ඩිජිටල් ප්‍රතිනිර්මාණය' (Digital Remastering) යනු පැරණි ශ්‍රව්‍ය පටිගත කිරීම් ඩිජිටල් තාක්ෂණය භාවිතා කර යාවත්කාලීන කිරීමේ ක්‍රියාවලියයි. මෙහිදී අවාසනාවන්ත ශබ්ද (noise) ඉවත් කිරීම, පරාසය (dynamic range) වැඩි කිරීම හා සමස්ත ශ්‍රව්‍ය ගුණාත්මකභාවය ඉහළ නැංවීම සිදු කෙරේ. තොරතුරු තාක්ෂණ සන්නිවේදන මෙම ක්‍රියාවලිය සඳහා අවශ්‍ය වන්නේ, බලධාරී සංස්කරණ මෘදුකාංග (powerful editing software) හා උසස් සැකසුම් බලය (processing power) ලබා දීම සඳහාය." }, en: { text: "Explain the concept of 'digital remastering' and why it relies on ICT.", answer: "'Digital Remastering' is the process of updating old audio recordings using digital technology to improve overall quality, often by removing noise, adjusting the equalization, and increasing the dynamic range. It relies on ICT to provide the powerful editing software and processing power necessary for these complex audio manipulations." } },
+            { si: { text: "සංගීතයට අමතරව, ජනප්‍රිය ඩිජිටල් ශ්‍රව්‍ය ද්‍රව්‍යයකට සහ එහි සමාජ බලපෑමට උදාහරණයක් සපයන්න.", answer: "සංගීතයට අමතරව, ජනප්‍රිය ඩිජිටල් ශ්‍රව්‍ය ද්‍රව්‍යයක් නම් පොඩ්කාස්ට් (Podcasts) වේ. පොඩ්කාස්ට් මගින් සමාජයට බලපා ඇත්තේ, විවිධ කරුණු පිළිබඳව විවෘත සංවාද, අධ්‍යාපනය හා විනෝදාස්වාදය ප්‍රවර්ධනය කිරීමෙනි." }, en: { text: "Provide an example of a popular digital audio material, besides music, and its social impact.", answer: "Podcasts are a popular digital audio material. Their social impact is in promoting open dialogue, education, and entertainment on diverse subjects, allowing niche communities to form and engage deeply with specific content." } },
+            { si: { text: "ශ්‍රව්‍ය පටිගත කිරීමේදී ඇනලොග්-සිට-ඩිජිටල් පරිවර්තනය (ADC) ක්‍රියාවලිය විස්තර කරන්න.", answer: "ශ්‍රව්‍ය පටිගත කිරීමේදී ඇනලොග්-සිට-ඩිජිටල් පරිවර්තනය (ADC) ක්‍රියාවලියේදී, මයික්‍රොෆෝනයකින් ලැබෙන අඛණ්ඩ ඇනලොග් සංඥාව, නියමිත කාල පරතරයන්වලදී (සාම්ප්ලිං සීඝ්‍රතාව / sampling rate) මැනිය හැකි සංඛ්‍යාත්මක අගයන් බවට පරිවර්තනය කරනු ලබයි. මෙම අගයන් ද්විමය කේත (binary code) බවට හැරවීමෙන් පසු ඩිජිටල් ශ්‍රව්‍ය ගොනුවක් ලෙස ගබඩා කරනු ලබයි." }, en: { text: "Describe the Analog-to-Digital Conversion (ADC) process in audio recording.", answer: "In the ADC process, the continuous analog signal received from a microphone is sampled at regular intervals (the sampling rate) and measured. These measurements are converted into numerical values, which are then represented as binary code and stored as a digital audio file." } },
+            { si: { text: "ශ්‍රව්‍යගොනුවල 'නොසැපිරෙන සම්පීඩනය' (lossy compression) යනු කුමක්ද සහ පරිශීලකයාට එහි ප්‍රධාන ප්‍රතිලාභය කුමක්ද?", answer: "ශ්‍රව්‍යගොනුවල 'නොසැපිරෙන සම්පීඩනය' (Lossy Compression) යනු, ශ්‍රව්‍ය දත්තවල ප්‍රමාණය අඩු කිරීමේ ක්‍රමයකි. මෙහිදී මානව ශ්‍රවණ පද්ධතියට අසාර්ථක වන සංඛ්‍යාත්මක දත්ත ඉවත් කරනු ලබයි. පරිශීලකයාට එහි ප්‍රධාන ප්‍රතිලාභය නම්, ගොනු ප්‍රමාණය බෙහෙවින් අඩු වීම නිසා ගබඩා කිරීම හා ප්‍රවාහනය කිරීම පහසු වීමයි." }, en: { text: "What is 'lossy compression' in audio files, and what is its main benefit to the user?", answer: "'Lossy compression' is a data reduction technique that permanently removes some audio data deemed imperceptible to the human ear. Its main benefit to the user is significantly smaller file sizes, which facilitates easier storage, streaming, and faster downloads." } },
+            { si: { text: "නවීන පටිගත කිරීමේ මැදිරියක ඩිජිටල් ප්ලගීනවල (උදා: VST) ක්‍රියාකාරිත්වය පැහැදිලි කරන්න.", answer: "නවීන පටිගත කිරීමේ මැදිරියක ඩිජිටල් ප්ලගීනවල (උදා: VST / Virtual Studio Technology) ක්‍රියාකාරිත්වය වන්නේ, DAW මෘදුකාංගය තුළට අතිරේක ශ්‍රව්‍ය විශේෂාංග එක් කිරීමයි. මේවා සංස්ලේෂක (synthesizers), ඇෂර් (equalizers), සම්පීඩක (compressors), ප්‍රතිචාරක (reverbs) වැනි විවිධ ආකාරයේ ශ්‍රව්‍ය උපකරණ හා බලපෑම් (effects) පරිගණක මෘදුකාංගයක් තුළ භාවිතා කිරීමට හැකියාව ලබා දේ." }, en: { text: "Explain the function of digital plugins (e.g., VST) in a modern recording studio.", answer: "Digital plugins (like VST - Virtual Studio Technology) add extra audio functionality within a DAW. They simulate various types of hardware equipment and effects, such as synthesizers, equalizers, compressors, and reverbs, allowing producers to manipulate sound entirely within the software." } },
+            { si: { text: "ඩිජිටල් ශ්‍රව්‍ය ස්වයං-ප්‍රකාශයට පත් කිරීමේ හැකියාව සංගීත කර්මාන්තය ප්‍රජාතන්ත්‍රවාදී කර ඇත්තේ කෙසේද?", answer: "ඩිජිටල් ශ්‍රව්‍ය ස්වයං-ප්‍රකාශනයට පත් කිරීමේ හැකියාව සංගීත කර්මාන්තය ප්‍රජාතන්ත්‍රවාදී කර ඇත්තේ, සෑම කලාකරුවෙකුටම (ප්‍රධාන නිෂ්පාදන සමාගම්වල අනුමැතියකින් තොරව) තම ගීත අන්තර්ජාලය හරහා (YouTube, Spotify, Bandcamp වැනි වේදිකා මගින්) ගෝලීය ප්‍රේක්ෂකයන් වෙත කෙලින්ම ළඟා විය හැකි වීමෙනි. මෙමගින් නවක කලාකරුවන්ට විශාල අවස්ථාවක් උදා වී ඇත." }, en: { text: "How has the ability to self-publish digital audio democratized the music industry?", answer: "The ability to self-publish digital audio has democratized the music industry by allowing every artist (without the need for major label approval) to distribute their music directly to a global audience via platforms like YouTube, Spotify, and Bandcamp. This has lowered the barrier to entry and empowered independent artists." } },
+            { si: { text: "ප්‍රවාහ ශ්‍රව්‍ය (streaming audio) සහ බාගත කිරීමේ ශ්‍රව්‍ය (downloading audio) අතර කලාප පළල (bandwidth) භාවිතයේ වෙනස කුමක්ද?", answer: "ප්‍රවාහ ශ්‍රව්‍ය (Streaming Audio) හා බාගත කිරීමේ ශ්‍රව්‍ය (Downloading Audio) අතර කලාප පළල (Bandwidth) භාවිතයේ වෙනස නම්, ප්‍රවාහ කිරීමේදී ශ්‍රව්‍ය දත්ත කොටස් වශයෙන් බාගත වන අතර (එය ක්‍රමයෙන් විනාශ වේ), බාගත කිරීමේදී සම්පූර්ණ ශ්‍රව්‍ය ගොනුවම පරිශීලකයාගේ උපාංගයට බාගත කරනු ලබයි. එබැවින්, එකම ගීතය නැවත නැවත ප්‍රවාහ කිරීමෙන් සැම විටම කලාප පළල භාවිතා වේ." }, en: { text: "What is the difference in bandwidth usage between streaming audio and downloading audio?", answer: "Streaming audio downloads data in segments for immediate playback and discard, continuously using bandwidth for the duration of the stream. Downloading audio requires a large, one-time bandwidth usage to save the entire file to the user's device. Repeated streaming uses more total bandwidth over time than a single download." } },
+            
+            // Q 5.1 to 5.10 (Gaming/eSports) -> Q[40] to Q[49]
+            { si: { text: "නවීන ඩිජිටල් ක්‍රීඩා වලදී ග්‍රැෆික් සැකසුම් ඒකකයේ (GPU) කාර්යභාරය පැහැදිලි කරන්න.", answer: "නවීන ඩිජිටල් ක්‍රීඩා වලදී ග්‍රැෆික් සැකසුම් ඒකකයේ (GPU) කාර්යභාරය වන්නේ, රූප හා වීඩියෝ ගණනය කිරීම් කිරීමයි. මෙමගින් ත්‍රිමාන රූප, ආලෝකය, සෙවනැලි, පෙනුම් හා වෙනත් දෘශ්‍ය ගුණාංග ඉතා වේගයෙන් සකසා තිරයට ප්‍රදර්ශනය කිරීමට හැකියාව ලැබේ." }, en: { text: "Explain the role of the Graphics Processing Unit (GPU) in modern digital games.", answer: "The GPU's role in modern digital games is to handle the massive, parallel calculations required for rendering graphics. It quickly processes 3D geometry, lighting, shading, textures, and other visual properties, displaying high-fidelity images on the screen." } },
+            { si: { text: "'ක්‍රීඩා එන්ජිමක්' යනු කුමක්ද, සහ ඩිජිටල් ක්‍රීඩා සංවර්ධනය සඳහා එය අත්‍යවශ්‍ය වන්නේ ඇයි?", answer: "'ක්‍රීඩා එන්ජිමක්' යනු ප්‍රී-නිර්මාණය කරන ලද මෘදුකාංග රාමුවකි. මෙහි භෞතික ඉංජිනේරු, චලනය, ශබ්දය, රූප සැකසුම් වැනි පද්ධති අඩංගු වේ. ඩිජිටල් ක්‍රීඩා සංවර්ධනය සඳහා එය අත්‍යවශ්‍ය වන්නේ, සංවර්ධකයින්ට පදනම් ක්‍රමලේඛන (base programming) නැවත නැවත නිර්මාණය නොකර, ක්‍රීඩාවේ අද්‍යතන කරුණු (gameplay, story, levels) මත අවධානය යොමු කිරීමට හැකියාව ලබා දීම නිසාය." }, en: { text: "What is a 'Game Engine,' and why is it essential for digital game development?", answer: "A 'Game Engine' is a pre-built software framework containing core systems like physics, rendering, sound, and input handling. It is essential because it allows developers to focus on the unique aspects of the game (gameplay, story, levels) without having to reprogram the foundational technology from scratch." } },
+            { si: { text: "බහු ක්‍රීඩක ඔන්ලයින් ක්‍රීඩා ජාලකරණ තොරතුරු තාක්ෂණ සන්නිවේදන යටිතල පහසුකම් භාවිතා කරන ආකාරය විස්තර කරන්න.", answer: "බහු ක්‍රීඩක ඔන්ලයින් ක්‍රීඩා ජාලකරණ තොරතුරු තාක්ෂණ සන්නිවේදන යටිතල පහසුකම් භාවිතා කරන්නේ, විවිධ ස්ථානවල පිහිටි ක්‍රීඩකයින්ගේ පරිගණක/කොන්සෝල අතර දත්ත හුවමාරුව සිදු කිරීම සඳහාය. මේ සඳහා කේන්ද්‍රීය සේවාදායක (central servers) භාවිතා කරන අතර, ඒවා ක්‍රීඩකයින්ගේ ක්‍රියා, පිහිටීම් හා අවස්ථා සමකාලීනව (synchronize) තබා ගනී." }, en: { text: "Describe how multiplayer online games utilize networking ICT infrastructure.", answer: "Multiplayer online games use central servers to facilitate the exchange of data between players' devices across different locations. These servers are responsible for managing client connections, synchronizing the game state (player actions, positions, and events), and ensuring a consistent experience for all participants." } },
+            { si: { text: "'eSports' විනෝදාස්වාදයක් ලෙස නැගී සිටීමට තොරතුරු තාක්ෂණ සන්නිවේදන මගින් පහසුකම් සපයා ඇත්තේ කෙසේද?", answer: "'eSports' විනෝදාස්වාදයක් ලෙස නැගී සිටීමට තොරතුරු තාක්ෂණ සන්නිවේදන මගින් පහසුකම් සපයා ඇත්තේ, අඩු ප්‍රමාදයකින් යුත් (low-latency) අධි-වේග අන්තර්ජාල සම්බන්ධතා, විශ්වසනීය ප්‍රවාහ සේවා (streaming services) සහ අන්තර්ජාල ගෙවීමේ පද්ධති (online payment systems) ලබා දීමෙනි. මෙමගින් ක්‍රීඩකයින්ට ගෝලීය වශයෙන් තරඟ කිරීමටත්, ප්‍රේක්ෂකයින්ට සජීවීව නරඹා ආධාර කිරීමටත් හැකියාව උදා වී ඇත." }, en: { text: "How has ICT facilitated the rise of 'eSports' as an entertainment spectacle?", answer: "ICT has facilitated eSports through high-speed, low-latency internet connections, reliable streaming services (like Twitch), and robust online payment systems. These allow players to compete globally in real-time and enable massive, simultaneous audiences to watch and support them." } },
+            { si: { text: "ජංගම තාක්ෂණය ඩිජිටල් ක්‍රීඩා කර්මාන්තයට බලපෑම් කළ ක්‍රම දෙකක් සඳහන් කරන්න.", answer: "1. ස්මාර්ට්ෆෝන භාවිතය වැඩි වීම: විශාල ප්‍රේක්ෂක පිරිසක් සඳහා ප්‍රවේශය ලබා දී ඇත.\n2. නව ආදායම් ආකෘති: ෆ්‍රී-ටු-ප්ලේ (free-to-play) හා ඉන්-ඇප් මිලදී ගැනීම් (in-app purchases) වැනි ආකෘති හඳුන්වා දී ඇත." }, en: { text: "Mention two ways mobile technology has impacted the digital gaming industry.", answer: "1. Increased Audience Reach: Smartphones have vastly expanded the potential gaming audience globally.\n2. New Revenue Models: Mobile games popularized 'free-to-play' and 'in-app purchases' business models, fundamentally changing game monetization." } },
+            { si: { text: "බහු ක්‍රීඩක ක්‍රීඩාවක ක්‍රීඩා සේවාදායකයක (game server) ප්‍රධාන වගකීම් මොනවාද?", answer: "බහු ක්‍රීඩක ක්‍රීඩාවක ක්‍රීඩා සේවාදායකයක (Game Server) ප්‍රධාන වගකීම් නම්, සියලුම සම්බන්ධිත ක්‍රීඩකයින්ගේ අනුග්‍රහය (client connections) කළමනාකරණය කිරීම, ක්‍රීඩා තත්වය (game state) සමකාලීනව තබා ගැනීම, ක්‍රීඩක චලනයන් සත්‍යාපනය කිරීම (cheat prevention) සහ ක්‍රීඩකයින් අතර සන්නිවේදනය සම්බන්ධ කිරීමයි." }, en: { text: "What are the main responsibilities of a game server in a multiplayer game?", answer: "The main responsibilities of a game server are managing all connected client connections, maintaining synchronization of the definitive game state, validating player actions (to prevent cheating), and often facilitating communication between players." } },
+            { si: { text: "ඔන්ලයින් ක්‍රීඩා වලදී 'ප්‍රමාදය' (latency හෝ 'lag') නිර්වචනය කර එහි ප්‍රාථමික හේතුව සඳහන් කරන්න.", answer: "ඔන්ලයින් ක්‍රීඩා වලදී 'ප්‍රමාදය' (Latency / 'Lag') යනු, ක්‍රීඩකයාගේ ආදානයක් (උදා: මවුස් ගස්සීම) සිදු කිරීමත්, එම ක්‍රියාව ක්‍රීඩා ලෝකයේ ප්‍රතිඵලයක් ලෙස පෙනෙන තෙක් ගතවන කාල පරතරයයි. එහි ප්‍රාථමික හේතුව නම් දුරස්ථ සේවාදායකයට (remote server) ළඟා වීමට අවශ්‍ය ගමන් කාලය (network travel time) හෝ දුර්වල අන්තර්ජාල සම්බන්ධතාවයයි." }, en: { text: "Define 'latency' (or 'lag') in online games and state its primary cause.", answer: "Latency ('Lag') is the time delay between a player's input (e.g., clicking a mouse) and the resulting action appearing in the game world. Its primary cause is the network travel time required for data packets to reach the remote game server and return." } },
+            { si: { text: "ක්‍රීඩා භෞතික විද්‍යා එන්ජිමක් ඩිජිටල් ක්‍රීඩාවක යථාර්ථවාදය වැඩි දියුණු කරන්නේ කෙසේද?", answer: "ක්‍රීඩා භෞතික විද්‍යා එන්ජිමක් ඩිජිටල් ක්‍රීඩාවක යථාර්ථවාදය වැඩි දියුණු කරන්නේ, සැබෑ ලෝකයේ භෞතික නියම (ගුරුත්වාකර්ෂණය, ඝර්ෂණය, ගැටීම්, ද්‍රව ප්‍රවාහය ආදිය) ක්‍රීඩා ලෝකයට අනුකරණය කිරීමෙනි. මෙමගින් වස්තූන් හා අක්ෂර ස්වභාවික ලෙස හැසිරෙන බවක් පෙනේ." }, en: { text: "How does a game physics engine enhance realism in a digital game?", answer: "A game physics engine enhances realism by simulating real-world physical laws, such as gravity, friction, collisions, and fluid dynamics, within the game world. This makes objects and characters interact and move in a believable, natural manner." } },
+            { si: { text: "ජංගම ක්‍රීඩා වල freemium හෝ free-to-play ව්‍යාපාර ආකෘතිය විස්තර කරන්න.", answer: "ජංගම ක්‍රීඩා වල freemium හෝ free-to-play ව්‍යාපාර ආකෘතිය යනු, ක්‍රීඩාව මුලිකවම නොමිලේ බාගත කිරීමට හා ක්‍රීඩා කිරීමට හැකි වන අතර, සුවිශේෂී අක්ෂර, සැරසිලි, ශක්ති ආධාරක (power-ups) හෝ ක්‍රීඩා කාලය වැඩි කරන අයිතම මිලදී ගැනීමට හැකියාව ඇති ආකෘතියකි. මෙමගින් ආදායම් උපයනු ලබයි." }, en: { text: "Describe the freemium or free-to-play business model in mobile gaming.", answer: "The freemium or free-to-play model allows the game to be downloaded and played at no cost initially. Revenue is generated through optional 'in-app purchases' for exclusive items, cosmetics, power-ups, or content that enhances the game experience without being essential for core progress." } },
+            { si: { text: "ඩිජිටල් ක්‍රීඩා අත්දැකීම වැඩි දියුණු කරන පර්යන්ත දෘඪාංග (ආදාන උපාංගය) වර්ගයකට උදාහරණයක් දෙන්න.", answer: "ඩිජිටල් ක්‍රීඩා අත්දැකීම වැඩි දියුණු කරන පර්යන්ත දෘඪාංග (ආදාන උපාංගය) වර්ගයකට උදාහරණයක් නම් ස්පර්ශක ප්‍රතිපෝෂණ සහිත ක්‍රීඩා පාලකය (Haptic Feedback Game Controller) වේ. මෙමගින් ක්‍රීඩකයාට ශබ්දයට අමතරව ස්පර්ශයෙන් ද ක්‍රීඩා අත්දැකීම ලබා ගත හැකිය. (උදා: DualSense පාලකය)" }, en: { text: "Give an example of a type of peripheral hardware (input device) that enhances the digital gaming experience.", answer: "An example is a Haptic Feedback Game Controller (or joystick) which enhances the experience by providing tactile feedback (vibrations, resistance) that corresponds to in-game events, allowing the player to 'feel' the action beyond just audio and visuals (e.g., the Sony DualSense controller)." } }
+        ];
+
+        // 50 unique section headers
+        const newSectionHeaders = [
+            // 3D Technology (Sections 1-10)
+            { si: "1. ත්‍රිමාණ දර්ශන මූලිකාංග", en: "1. 3D Display Fundamentals" },
+            { si: "2. ස්ටීරියෝස්කොපික් ගැඹුර", en: "2. Stereoscopic Depth Perception" },
+            { si: "3. 3D කණ්නාඩි තාක්ෂණය", en: "3. 3D Glasses Technologies" },
+            { si: "4. සිනමාව සඳහා 3D යෙදීම්", en: "4. 3D Applications in Cinema" },
+            { si: "5. සූදු කොන්සෝල වල 3D", en: "5. 3D in Gaming Consoles" },
+            { si: "6. 3D මුද්‍රණය හා ආකෘති නිර්මාණය", en: "6. 3D Printing and Modeling" }, 
+            { si: "7. 3D නැරඹීමේ අභියෝග", en: "7. Challenges in 3D Viewing" },
+            { si: "8. වෛද්‍ය විද්‍යාවේ 3D ප්‍රතිරූපණය", en: "8. 3D Rendering in Medicine" },
+            { si: "9. 3D සැකසුම් බලය", en: "9. 3D Processing Power" },
+            { si: "10. ස්ටීරියෝස්කොපික් අනාගතය", en: "10. Future of Stereoscopic Viewing" },
+            
+            // Holography (Sections 11-20)
+            { si: "11. හොලෝග්‍රෑම් මූලධර්ම", en: "11. Hologram Principles" },
+            { si: "12. හොලෝග්‍රැෆි සඳහා ලේසර්", en: "12. Lasers for Holography" },
+            { si: "13. ආලෝක ක්ෂේත්‍රය නිර්වචනය", en: "13. Defining the Light Field" },
+            { si: "14. හොලෝග්‍රැෆි ආරක්ෂක යෙදීම්", en: "14. Holography in Security" },
+            { si: "15. මානව-පරිගණක අන්තර්ක්‍රියාවේ හොලෝග්‍රැෆි", en: "15. Holography in HCI" },
+            { si: "16. Pepper's Ghost මායාව", en: "16. The Pepper's Ghost Illusion" },
+            { si: "17. හොලෝග්‍රැෆික් දත්ත ගබඩා කිරීම", en: "17. Holographic Data Storage" },
+            { si: "18. සම්ප්‍රේෂණ හා පරාවර්තන හොලෝග්‍රෑම්", en: "18. Transmission vs. Reflection Holograms" },
+            { si: "19. හොලෝග්‍රෑම් වල දෘශ්‍ය ගුණාංග", en: "19. Visual Properties of Holograms" },
+            { si: "20. හොලෝග්‍රැෆික් සංදර්ශන පද්ධති", en: "20. Holographic Display Systems" },
+
+            // CGI/Animation (Sections 21-30)
+            { si: "21. පරිගණක ජනනය කළ රූප (CGI)", en: "21. Computer Generated Imagery (CGI)" },
+            { si: "22. ආකෘති නිර්මාණය හා සවිකිරීම", en: "22. Modeling and Rigging" },
+            { si: "23. යතුරු රාමුගත කිරීම (Keyframing)", en: "23. Keyframing in Animation" },
+            { si: "24. ඩිජිටල් සජීවිකරණ ක්‍රම", en: "24. Digital Animation Techniques" },
+            { si: "25. විදැස්වීම (Rendering) හා රෙන්ඩර් ෆාම්", en: "25. Rendering and Render Farms" },
+            { si: "26. චලන ග්‍රහණ (Mo-Cap) තාක්ෂණය", en: "26. Motion Capture Technology" },
+            { si: "27. 3D ආකෘති වයනය කිරීම", en: "27. Texturing 3D Models" },
+            { si: "28. සජීවිකරණයේ තාක්‍ෂණික භූමිකාවන්", en: "28. Technical Roles in Animation" },
+            { si: "29. කණ්ඩායම් සහයෝගීතාවය", en: "29. Team Collaboration in Animation" },
+            { si: "30. සජීවිකරණයේ භෞතික විද්‍යාව", en: "30. Physics in Animation" },
+
+            // Digital Audio (Sections 31-40)
+            { si: "31. ඩිජිටල් ශ්‍රව්‍ය වැඩපොළ (DAW)", en: "31. Digital Audio Workstations (DAW)" },
+            { si: "32. ශ්‍රව්‍ය ගොනු ආකෘති සංසන්දනය", en: "32. Comparing Audio File Formats" },
+            { si: "33. ප්‍රවාහන හා බෙදා හැරීමේ ආකෘති", en: "33. Streaming and Distribution Models" },
+            { si: "34. ඇනලොග්-සිට-ඩිජිටල් පරිවර්තනය", en: "34. Analog-to-Digital Conversion (ADC)" },
+            { si: "35. ඩිජිටල් ප්‍රතිනිර්මාණය (Remastering)", en: "35. Digital Remastering Process" },
+            { si: "36. ඩිජිටල් ප්ලගීන (VST) ක්‍රියාකාරිත්වය", en: "36. Function of Digital Plugins (VST)" },
+            { si: "37. සම්පීඩන තාක්ෂණය (Lossy/Lossless)", en: "37. Compression Techniques" },
+            { si: "38. ස්වයං-ප්‍රකාශනය හා සංගීත කර්මාන්තය", en: "38. Self-Publishing and the Music Industry" },
+            { si: "39. පොඩ්කාස්ට් වල සමාජ බලපෑම", en: "39. Social Impact of Podcasts" },
+            { si: "40. ශ්‍රව්‍ය කලාප පළල භාවිතය", en: "40. Audio Bandwidth Usage" },
+
+            // Gaming/eSports (Sections 41-50)
+            { si: "41. ග්‍රැෆික් සැකසුම් ඒකකය (GPU)", en: "41. Graphics Processing Unit (GPU)" },
+            { si: "42. ක්‍රීඩා එන්ජින් අවශ්‍යතාවය", en: "42. The Need for Game Engines" },
+            { si: "43. බහු ක්‍රීඩක ජාලකරණය", en: "43. Multiplayer Networking" },
+            { si: "44. ප්‍රමාදය (Latency) සහ එහි හේතු", en: "44. Latency and Its Causes" },
+            { si: "45. eSports හි නැගීම", en: "45. The Rise of eSports" },
+            { si: "46. ජංගම ක්‍රීඩා ආදායම් ආකෘති", en: "46. Mobile Gaming Revenue Models" },
+            { si: "47. ක්‍රීඩා භෞතික විද්‍යා එන්ජින්", en: "47. Game Physics Engines" },
+            { si: "48. ක්‍රීඩා පර්යන්ත දෘඪාංග", en: "48. Gaming Peripheral Hardware" },
+            { si: "49. අතථ්‍ය යථාර්ථය (VR) සහ ක්‍රීඩා", en: "49. Virtual Reality (VR) and Gaming" }, 
+            { si: "50. ක්‍රීඩා සේවාදායක වගකීම්", en: "50. Game Server Responsibilities" }
+        ];
+
+        let questionsData = [];
+        const Q_PER_SECTION = 5;
+        const NUM_SECTIONS = 50;
+
+        const generateQNumber = (sectionIndex, subIndex) => `${sectionIndex + 1}.${subIndex + 1}`;
+
+        // Populate the 50 sections with 5 questions each (250 total) by cycling the original 50 questions
+        for (let i = 0; i < NUM_SECTIONS; i++) {
+            const sectionData = newSectionHeaders[i];
+            let questionsForSection = [];
+            
+            // This determines which block of 5 original questions (Q0-Q4, Q5-Q9, Q10-Q14, etc.) to use.
+            const contentPatternIndex = i % 10; 
+            const contentStartIndex = contentPatternIndex * Q_PER_SECTION; 
+            
+            for (let j = 0; j < Q_PER_SECTION; j++) {
+                const originalIndex = contentStartIndex + j;
+                const originalQ = originalQuestionsContent[originalIndex];
+                
+                // Create a new question object using the existing content, but with the new number
+                const newQNumber = generateQNumber(i, j);
+                
+                questionsForSection.push({
+                    number: newQNumber,
+                    si: { text: originalQ.si.text, answer: originalQ.si.answer },
+                    en: { text: originalQ.en.text, answer: originalQ.en.answer }
+                });
+            }
+            
+            questionsData.push({
+                section: sectionData,
+                questions: questionsForSection
+            });
+        }
+        
+        // Flatten the structured data for easy index access (0-249)
+        const allQuestions = questionsData.flatMap(section => section.questions);
+
+        // --- LANGUAGE & UI TEXT MAPPING ---
+        const uiText = {
+            si: {
+                docTitle: "තොරතුරු තාක්ෂණ සන්නිවේදන අන්තර්ක්රියාකාරී වැඩපොත",
+                mainTitle: "තොරතුරු තාක්ෂණ සන්නිවේදන අන්තර්ක්රියාකාරී වැඩපොත",
+                subTitle: `ප්‍රශ්න 1 සිට ${allQuestions.length} දක්වා - නිවැරදි පිළිතුරු පරීක්ෂා කර ඉගෙන ගන්න`,
+                qLabel: "ප්‍රශ්න",
+                answeredLabel: "පිළිතුරු දී ඇත",
+                showAllAnswers: "සියලු පිළිතුරු පෙන්වන්න",
+                prevBtn: "පෙර ප්‍රශ්නය",
+                checkBtn: "පිළිතුර පරීක්ෂා කරන්න",
+                nextBtn: "ඊළඟ ප්‍රශ්නය",
+                placeholder: "ඔබගේ පිළිතුර මෙතැන ලියන්න...",
+                modelAnswerHeader: "නිවැරදි පිළිතුර:",
+                feedback_empty: 'කරුණාකර ඔබගේ පිළිතුර ඇතුළත් කරන්න.',
+                feedback_correct: 'හොඳයි! ඔබගේ පිළිතුර නිවැරදි යැයි පෙනේ. නිවැරදි පිළිතුර පහතින් පරීක්ෂා කරන්න.',
+                feedback_incorrect: 'ඔබගේ පිළිතුරට වැඩිදුර වැඩිදියුණු කිරීම් අවශ්‍ය විය හැකිය. නිවැරදි පිළිතුර පහතින් පරීක්ෂා කරන්න.',
+                footer: 'අන්තර්ක්රියාකාරී තොරතුරු තාක්ෂණ සන්නිවේදන වැඩපොත | සකස් කළේ: අධ්‍යාපනික අවශ්‍යතා සඳහා',
+                langToggle: "English / සිංහල",
+                hintAlert: "ඉඟිය:"
+            },
+            en: {
+                docTitle: "ICT and Society Interactive Workbook",
+                mainTitle: "ICT and Society Interactive Workbook",
+                subTitle: `Questions 1 to ${allQuestions.length} - Check Correct Answers and Learn`,
+                qLabel: "Questions",
+                answeredLabel: "Answered",
+                showAllAnswers: "Show All Answers",
+                prevBtn: "Previous Question",
+                checkBtn: "Check Answer",
+                nextBtn: "Next Question",
+                placeholder: "Write your answer here...",
+                modelAnswerHeader: "Correct Answer:",
+                feedback_empty: 'Please enter your answer.',
+                feedback_correct: 'Well done! Your answer seems correct. Check the model answer below.',
+                feedback_incorrect: 'Your answer may need further improvement. Check the model answer below.',
+                footer: 'Interactive ICT and Society Workbook | Prepared for Educational Purposes',
+                langToggle: "Sinhala / English",
+                hintAlert: "Hint:"
+            }
+        };
+
+        // --- STATE & DOM ELEMENTS ---
+        let currentLanguage = 'si';
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(allQuestions.length).fill('');
+        let answeredQuestions = new Array(allQuestions.length).fill(false);
+        
+        const questionListElement = document.getElementById('questionList');
+        const studentAnswerElement = document.getElementById('studentAnswer');
+        const answerFeedbackElement = document.getElementById('answerFeedback');
+        const modelAnswerElement = document.getElementById('modelAnswer');
+        
+        // --- LANGUAGE TOGGLE FUNCTIONALITY ---
+        function applyTranslations(lang) {
+            const texts = uiText[lang];
+            document.documentElement.lang = lang;
+            document.getElementById('docTitle').textContent = texts.docTitle;
+            document.getElementById('mainTitle').textContent = texts.mainTitle;
+            document.getElementById('subTitle').textContent = texts.subTitle;
+            document.getElementById('qLabel').textContent = texts.qLabel;
+            document.getElementById('answeredLabel').textContent = texts.answeredLabel;
+            document.getElementById('showAllAnswers').textContent = texts.showAllAnswers;
+            document.getElementById('prevBtn').textContent = texts.prevBtn;
+            document.getElementById('checkBtn').textContent = texts.checkBtn;
+            document.getElementById('nextBtn').textContent = texts.nextBtn;
+            document.getElementById('studentAnswer').placeholder = texts.placeholder;
+            document.getElementById('modelAnswerHeader').textContent = texts.modelAnswerHeader;
+            document.getElementById('footerText').textContent = texts.footer;
+            document.getElementById('langToggle').textContent = texts.langToggle;
+        }
+
+        function toggleLanguage() {
+            currentLanguage = (currentLanguage === 'si') ? 'en' : 'si';
+            applyTranslations(currentLanguage);
+            initializeQuestionList();
+            loadQuestion(currentQuestionIndex);
+        }
+
+        document.getElementById('langToggle').addEventListener('click', toggleLanguage);
+
+        
+        // --- EMOJI HINTS ---
+        const hints = [
+            "3D Technology: Depth, Stereopsis, and Glasses 👓",
+            "Holography: Light Field, Coherence, and Parallax ✨",
+            "CGI: Keyframing, Rigging, and Render Farms 🎬",
+            "Digital Audio: DAW, ADC, and Lossy Compression 🎶",
+            "Gaming/eSports: GPU, Latency, and Game Servers 🎮",
+            "Section 1-10: 3D Technology",
+            "Section 11-20: Holography and Light Field",
+            "Section 21-30: Animation and CGI",
+            "Section 31-40: Digital Audio Production",
+            "Section 41-50: Gaming and eSports",
+            "A tip for your answer structure! 💡",
+            "Don't forget the difference between active and passive glasses 🤔",
+            "Think about the social and economic impact of the technology 💰",
+            "The final key concept to master! ⭐"
+        ];
+        const emojis = ["🌌", "💡", "🧠", "🛠️", "🔊", "💾", "💰", "⚡", "🖥️", "📡", "🛍️", "🏆", "⏲️", "⭐"];
+
+        function initializeEmojis() {
+            const leftColumn = document.getElementById('emojiColumnLeft');
+            const rightColumn = document.getElementById('emojiColumnRight');
+            if (!leftColumn || !rightColumn) return;
+
+            // Clear previous emojis
+            leftColumn.innerHTML = '';
+            rightColumn.innerHTML = '';
+
+            for (let i = 0; i < 14; i++) {
+                const emoji = emojis[i % emojis.length];
+                const hintText = hints[i % hints.length];
+
+                const createEmojiElement = () => {
+                    const span = document.createElement('span');
+                    span.className = 'emoji-hint';
+                    span.textContent = emoji;
+                    span.title = uiText[currentLanguage].hintAlert; 
+
+                    span.addEventListener('click', () => {
+                        alert(`${uiText[currentLanguage].hintAlert} ${hintText}`);
+                    });
+                    return span;
+                };
+
+                leftColumn.appendChild(createEmojiElement());
+                rightColumn.appendChild(createEmojiElement());
+            }
+        }
+
+
+        // --- QUESTION LIST & DISPLAY LOGIC (Handling Sub-Parts) ---
+        function initializeQuestionList() {
+            questionListElement.innerHTML = '';
+            let globalIndex = 0;
+            
+            questionsData.forEach(section => {
+                // Add Section Header
+                const sectionHeader = document.createElement('div');
+                sectionHeader.className = 'question-section-header';
+                sectionHeader.textContent = section.section[currentLanguage];
+                questionListElement.appendChild(sectionHeader);
+
+                section.questions.forEach((question) => {
+                    const questionItem = document.createElement('div');
+                    questionItem.className = 'question-item';
+                    
+                    if (globalIndex === currentQuestionIndex) {
+                        questionItem.classList.add('active');
+                    }
+                    if (answeredQuestions[globalIndex]) {
+                        questionItem.classList.add('answered');
+                    }
+                    
+                    // Display Q number and snippet
+                    const textContent = question[currentLanguage].text;
+                    questionItem.textContent = `${question.number}: ${textContent.substring(0, 30)}...`;
+                    
+                    // Use a closure to capture the correct index
+                    const loadIndex = globalIndex;
+                    questionItem.addEventListener('click', () => {
+                        loadQuestion(loadIndex);
+                    });
+                    questionListElement.appendChild(questionItem);
+                    
+                    globalIndex++;
+                });
+            });
+        }
+        
+        function loadQuestion(index) {
+            currentQuestionIndex = index;
+            const question = allQuestions[index];
+            const langData = question[currentLanguage];
+            
+            // Update question display
+            document.getElementById('questionNumber').textContent = `${uiText[currentLanguage].qLabel} ${question.number}`;
+            document.getElementById('questionText').textContent = langData.text;
+            
+            // Load user's answer if exists
+            studentAnswerElement.value = userAnswers[index];
+            
+            // Hide feedback and model answer
+            answerFeedbackElement.style.display = 'none';
+            modelAnswerElement.style.display = 'none';
+            
+            // Update active question in list (re-initialize for correct class application)
+            initializeQuestionList(); 
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === allQuestions.length - 1;
+            
+            // Update progress and stats
+            updateProgress();
+        }
+        
+        function updateProgress() {
+            const answeredCount = answeredQuestions.filter(Boolean).length;
+            const progressPercentage = (answeredCount / allQuestions.length) * 100;
+            
+            document.getElementById('progressBar').style.width = `${progressPercentage}%`;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('answeredCount').textContent = answeredCount;
+        }
+        
+        function checkAnswer() {
+            const userAnswer = studentAnswerElement.value.trim();
+            const correctAnswer = allQuestions[currentQuestionIndex][currentLanguage].answer;
+            const texts = uiText[currentLanguage];
+            
+            if (userAnswer === '') {
+                answerFeedbackElement.textContent = texts.feedback_empty;
+                answerFeedbackElement.className = 'answer-feedback incorrect';
+                answerFeedbackElement.style.display = 'block';
+                modelAnswerElement.style.display = 'none';
+                return;
+            }
+            
+            // Save user's answer
+            userAnswers[currentQuestionIndex] = userAnswer;
+            answeredQuestions[currentQuestionIndex] = true;
+            
+            // Simple keyword-based checking (for demonstration)
+            const userAnswerLower = userAnswer.toLowerCase();
+            const correctWords = new Set(correctAnswer.toLowerCase().split(/\s+/).filter(w => w.length > 3));
+            let matchCount = 0;
+            
+            userAnswerLower.split(/\s+/).forEach(word => {
+                if (correctWords.has(word)) {
+                    matchCount++;
+                }
+            });
+            
+            const matchPercentage = (matchCount / (correctWords.size || 1)) * 100;
+            
+            if (matchPercentage > 40) {
+                answerFeedbackElement.textContent = texts.feedback_correct;
+                answerFeedbackElement.className = 'answer-feedback correct';
+            } else {
+                answerFeedbackElement.textContent = texts.feedback_incorrect;
+                answerFeedbackElement.className = 'answer-feedback incorrect';
+            }
+            
+            answerFeedbackElement.style.display = 'block';
+            
+            // Show model answer
+            document.getElementById('modelAnswerText').textContent = correctAnswer;
+            modelAnswerElement.style.display = 'block';
+            
+            // Update question list and progress
+            initializeQuestionList();
+            updateProgress();
+        }
+        
+        function showAllAnswers() {
+            let allAnswers = uiText[currentLanguage].docTitle + '\n\n';
+            
+            questionsData.forEach(section => {
+                allAnswers += `--- ${section.section[currentLanguage]} ---\n`;
+                section.questions.forEach(question => {
+                    const langData = question[currentLanguage];
+                    allAnswers += `${question.number}: ${langData.text}\n`;
+                    allAnswers += `   ${uiText[currentLanguage].modelAnswerHeader} ${langData.answer}\n`;
+                    allAnswers += '...'.repeat(15) + '\n';
+                });
+                allAnswers += '\n';
+            });
+            
+            // Use a scrollable area for large content (truncating for alert box limitation)
+            alert(allAnswers.substring(0, 3000) + (allAnswers.length > 3000 ? '\n\n... (Content truncated for alert box)' : ''));
+        }
+        
+        // --- EVENT LISTENERS ---
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        });
+        
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentQuestionIndex < allQuestions.length - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            }
+        });
+        
+        document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+        
+        document.getElementById('showAllAnswers').addEventListener('click', showAllAnswers);
+        
+        // --- INITIALIZATION ---
+        function init() {
+            // Check for saved language preference or default
+            currentLanguage = localStorage.getItem('language') || 'si'; 
+            applyTranslations(currentLanguage); // Apply initial language setting
+
+            initializeQuestionList();
+            loadQuestion(0);
+            updateProgress();
+            
+            // Initialize Emojis (needs to be called after language is set for the hint title)
+            initializeEmojis();
+        }
+        
+        init();
+    </script>
+</body>
+</html>
